@@ -22,6 +22,7 @@ import { OrderDetailPage }   from "./pages/account/OrderDetailPage";
 import { AdminLayout }       from "./pages/admin/AdminLayout";
 import { AdminDashboard }    from "./pages/admin/AdminDashboard";
 import { AdminProducts }     from "./pages/admin/AdminProducts";
+import { CreateProductPage } from "./pages/admin/CreateProductPage";
 import { AdminOrders }       from "./pages/admin/AdminOrders";
 
 const HIDE_NAV = ["/login", "/register", "/checkout", "/forgot-password"];
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
             <Route index        element={<AdminDashboard />} />
             <Route path="products" element={<AdminProducts />} />
+            <Route path="products/create" element={<CreateProductPage />} />
             <Route path="orders"   element={<AdminOrders />} />
           </Route>
         </Routes>

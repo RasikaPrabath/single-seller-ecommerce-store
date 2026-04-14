@@ -1,5 +1,17 @@
 import express from 'express'
 import { authMiddleware, adminMiddleware } from '../middleware/authMiddleware.js'
+import { uploadSingleFile } from '../middleware/uploadMiddleware.js'
+import {
+  getAllProducts,
+  getFeaturedProducts,
+  getProductById,
+  getProductBySlug,
+  searchProducts,
+  getProductsByCategory,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from '../controllers/productController.js'
 
 const router = express.Router()
 
@@ -9,37 +21,16 @@ const router = express.Router()
  */
 
 // Public routes
-router.get('/', (req, res) => {
-  res.json({ message: 'Get all products - implement in controller' })
-})
-
-router.get('/featured', (req, res) => {
-  res.json({ message: 'Get featured products - implement in controller' })
-})
-
-router.get('/category/:category', (req, res) => {
-  res.json({ message: 'Get products by category - implement in controller' })
-})
-
-router.get('/search', (req, res) => {
-  res.json({ message: 'Search products - implement in controller' })
-})
-
-router.get('/:id', (req, res) => {
-  res.json({ message: 'Get product by ID - implement in controller' })
-})
+router.get('/', getAllProducts)
+router.get('/featured', getFeaturedProducts)
+router.get('/search', searchProducts)
+router.get('/category/:category', getProductsByCategory)
+router.get('/id/:id', getProductById)
+router.get('/:slug', getProductBySlug)
 
 // Admin routes
-router.post('/', authMiddleware, adminMiddleware, (req, res) => {
-  res.json({ message: 'Create product - implement in controller' })
-})
-
-router.put('/:id', authMiddleware, adminMiddleware, (req, res) => {
-  res.json({ message: 'Update product - implement in controller' })
-})
-
-router.delete('/:id', authMiddleware, adminMiddleware, (req, res) => {
-  res.json({ message: 'Delete product - implement in controller' })
-})
+router.post('/', authMiddleware, adminMiddleware, uploadSingleFile, createProduct)
+router.put('/:id', authMiddleware, adminMiddleware, uploadSingleFile, updateProduct)
+router.delete('/:id', authMiddleware, adminMiddleware, deleteProduct)
 
 export default router

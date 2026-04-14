@@ -56,7 +56,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     console.log('✅ User created successfully:', { id: user._id, email: user.email })
 
     // Generate tokens
-    const { accessToken, refreshToken } = generateTokens(user._id)
+    const { accessToken, refreshToken } = generateTokens(user._id, user.role)
 
     // Store refresh token in database
     user.addRefreshToken(refreshToken)
@@ -117,7 +117,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   console.log('✅ Password valid, generating tokens...')
 
   // Generate new tokens
-  const { accessToken, refreshToken } = generateTokens(user._id)
+  const { accessToken, refreshToken } = generateTokens(user._id, user.role)
 
   // Store refresh token in database
   user.addRefreshToken(refreshToken)
@@ -164,7 +164,7 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
   console.log('✅ Valid refresh token found, generating new access token...')
 
   // Generate new tokens (token rotation)
-  const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user._id)
+  const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user._id, user.role)
 
   // Replace old refresh token with new one (rotation)
   user.removeRefreshToken(refreshToken)
