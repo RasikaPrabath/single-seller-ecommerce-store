@@ -13,21 +13,13 @@ export const useAuth = () => {
     dispatch(logoutAction())
   }
 
-  const isAdmin = () => {
-    return auth.user?.role === 'admin'
-  }
-
-  const isAuthenticated = () => {
-    return auth.isAuthenticated && auth.token
-  }
-
   return {
     user: auth.user,
-    isAuthenticated: isAuthenticated(),
-    isAdmin: isAdmin(),
+    isAuthenticated: !!auth.user,
+    isAdmin: auth.user?.role === 'admin',
     isLoading: auth.isLoading,
     error: auth.error,
-    token: auth.token,
+    accessToken: auth.accessToken,
     setUserData,
     logout,
   }

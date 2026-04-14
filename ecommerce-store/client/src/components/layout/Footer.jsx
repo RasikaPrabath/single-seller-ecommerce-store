@@ -1,63 +1,34 @@
-/**
- * Footer Component
- * Website footer with links and company info
- */
-const Footer = () => {
-  return (
-    <footer className="bg-gray-900 text-gray-300 mt-16">
-      <div className="container-custom py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* About */}
-          <div>
-            <h3 className="text-white font-bold mb-4">About Us</h3>
-            <p className="text-sm">
-              We provide quality products at affordable prices. Your one-stop shop for everything.
-            </p>
-          </div>
+import { Link } from "react-router-dom";
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-white font-bold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="hover:text-white transition">Shop</a></li>
-              <li><a href="#" className="hover:text-white transition">About</a></li>
-              <li><a href="#" className="hover:text-white transition">Blog</a></li>
-              <li><a href="#" className="hover:text-white transition">Contact</a></li>
+export const Footer = () => (
+  <footer className="bg-gray-900 text-gray-400 mt-auto">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+        <div className="col-span-2 md:col-span-1">
+          <p className="text-xl font-bold text-white mb-3">luxe<span className="text-brand-500">.</span></p>
+          <p className="text-sm leading-relaxed">Premium quality products delivered to your door.</p>
+        </div>
+        {[
+          { title: "Shop", links: [["All products", "/products"], ["New arrivals", "/products?category=new"], ["Featured", "/products?featured=true"]] },
+          { title: "Account", links: [["Sign in", "/login"], ["Register", "/register"], ["My orders", "/account/orders"]] },
+          { title: "Info", links: [["About us", "/about"], ["Contact", "/contact"], ["Returns", "/returns"]] },
+        ].map(({ title, links }) => (
+          <div key={title}>
+            <p className="text-sm font-semibold text-white mb-4">{title}</p>
+            <ul className="space-y-2">
+              {links.map(([label, href]) => (
+                <li key={label}>
+                  <Link to={href} className="text-sm hover:text-white transition-colors">{label}</Link>
+                </li>
+              ))}
             </ul>
           </div>
-
-          {/* Customer Service */}
-          <div>
-            <h3 className="text-white font-bold mb-4">Customer Service</h3>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="hover:text-white transition">Help Center</a></li>
-              <li><a href="#" className="hover:text-white transition">Shipping Info</a></li>
-              <li><a href="#" className="hover:text-white transition">Returns</a></li>
-              <li><a href="#" className="hover:text-white transition">FAQ</a></li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="text-white font-bold mb-4">Contact</h3>
-            <p className="text-sm mb-2">Email: support@ecommerce.com</p>
-            <p className="text-sm mb-2">Phone: +1 (555) 123-4567</p>
-            <p className="text-sm">Address: 123 Main St, City, State</p>
-          </div>
-        </div>
-
-        {/* Bottom */}
-        <div className="border-t border-gray-700 mt-8 pt-8 flex justify-between items-center">
-          <p className="text-sm">&copy; 2024 ecommerce-store. All rights reserved.</p>
-          <div className="flex gap-4 text-sm">
-            <a href="#" className="hover:text-white transition">Privacy</a>
-            <a href="#" className="hover:text-white transition">Terms</a>
-            <a href="#" className="hover:text-white transition">Sitemap</a>
-          </div>
-        </div>
+        ))}
       </div>
-    </footer>
-  )
-}
-
-export default Footer
+      <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
+        <p className="text-xs">© {new Date().getFullYear()} Luxe Store. All rights reserved.</p>
+        <p className="text-xs">Built with React + Node.js</p>
+      </div>
+    </div>
+  </footer>
+);

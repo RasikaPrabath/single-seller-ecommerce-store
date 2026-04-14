@@ -1,59 +1,77 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { authService } from "../../services/authService";
 
-// Initial state
-const initialState = {
-  user: null,
-  isAuthenticated: false,
-  isLoading: false,
-  error: null,
-  token: localStorage.getItem('token') || null,
-}
+export const initializeAuth = createAsyncThunk(
+  "auth/initialize",
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await authService.refresh();
+      return data.data;
+    } catch {
+      return rejectWithValue(null);
+    }
+  }
+);
 
-// Auth slice
+export const loginUser = createAsyncThunk(
+  "auth/login",
+  async (credentials, { rejectWithValue }) => {
+    try {
+      const { data } = await authService.login(credentials);
+      return data.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || "Login failed");
+    }
+  }
+);
+
+export const registerUser = createAsyncThunk(
+  "auth/register",
+  async (userData, { rejectWithValue }) => {
+    try {
+      const { data } = await authService.register(userData);
+      return data.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || "Registration failed");
+    }
+  }
+);
+
+export const logoutUser = createAsyncThunk("auth/logout", async () => {
+  await authService.logout();
+});
+
 const authSlice = createSlice({
-  name: 'auth',
-  initialState,
-  reducers: {
-    // Login
-    loginStart: (state) => {
-      state.isLoading = true
-      state.error = null
-    },
-    loginSuccess: (state, action) => {
-      state.isLoading = false
-      state.isAuthenticated = true
-      state.user = action.payload.user
-      state.token = action.payload.token
-      localStorage.setItem('token', action.payload.token)
-    },
-    loginFailure: (state, action) => {
-      state.isLoading = false
-      state.error = action.payload
-    },
-
-    // Logout
-    logout: (state) => {
-      state.user = null
-      state.isAuthenticated = false
-      state.token = null
-      state.error = null
-      localStorage.removeItem('token')
-    },
-
-    // Set user
-    setUser: (state, action) => {
-      state.user = action.payload
-      state.isAuthenticated = true
-    },
-
-    // Clear error
-    clearError: (state) => {
-      state.error = null
-    },
+  name: "auth",
+  initialState: {
+    user:        null,
+    accessToken: null,
+    isLoading:   false,
+    error:       null,
   },
-})
+  reducers: {
+    setUser:        (state, action) => { state.user = action.payload; },
+    setAccessToken: (state, action) => { state.accessToken = action.payload; },
+    clearError:     (state) => { state.error = null; },
+    logout:         (state) => { state.user = null; state.accessToken = null; },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(initializeAuth.fulfilled, (state, { payload }) => {
+        state.user = payload.user; state.accessToken = payload.accessToken; state.isLoading = false;
+      })
+      .addCase(initializeAuth.rejected, (state) => { state.isLoading = false; })
+      .addCase(loginUser.fulfilled, (state, { payload }) => {
+        state.user = payload.user; state.accessToken = payload.accessToken; state.error = null;
+      })
+      .addCase(loginUser.rejected, (state, { payload }) => { state.error = payload; })
+      .addCase(registerUser.fulfilled, (state, { payload }) => {
+        state.user = payload.user; state.accessToken = payload.accessToken; state.error = null;
+      })
+      .addCase(registerUser.rejected, (state, { payload }) => { state.error = payload; })
+      .addCase(logoutUser.fulfilled, (state) => { state.user = null; state.accessToken = null; });
+  },
+});
 
-export const { loginStart, loginSuccess, loginFailure, logout, setUser, clearError } =
-  authSlice.actions
-
-export default authSlice.reducer
+export const { setUser, setAccessToken, clearError, logout } = authSlice.actions;
+export default authSlice.reducer;
