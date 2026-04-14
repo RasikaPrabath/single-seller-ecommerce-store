@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import bcrypt from 'bcrypt'
 
 /**
  * User Schema
@@ -21,7 +22,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlength: 8,
+      minlength: 6,
       select: false,
     },
     phone: {
@@ -54,8 +55,23 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 )
 
-// Hash password before saving (implement in controller)
-// userSchema.pre('save', async function(next) { ... }
+// Hash password before saving if modified
+userSchema.pre('save', async function(next) {
+  if (!this.isModified('password')) {
+    return next()
+  }
+  
+  try {
+    // Only hash if password is not already hashed (check if it starts with $2a, $2b, or $2y)
+    if (!this.password.startsWith('$2a') && !this.password.startsWith('$2b') && !this.password.startsWith('$2y')) {
+      const salt = await bcrypt.genSalt(10)
+      this.password = await bcrypt.hash(this.password, salt)
+    }
+    next()
+  } catch (error) {
+    next(error)
+  }
+})
 
 const User = mongoose.model('User', userSchema)
 export default User

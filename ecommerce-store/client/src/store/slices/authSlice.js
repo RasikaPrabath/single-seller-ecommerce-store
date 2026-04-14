@@ -44,32 +44,60 @@ export const logoutUser = createAsyncThunk("auth/logout", async () => {
 const authSlice = createSlice({
   name: "auth",
   initialState: {
-    user:        null,
+    user: null,
     accessToken: null,
-    isLoading:   false,
-    error:       null,
+    isLoading: false,
+    error: null,
   },
   reducers: {
-    setUser:        (state, action) => { state.user = action.payload; },
+    setUser: (state, action) => { state.user = action.payload; },
     setAccessToken: (state, action) => { state.accessToken = action.payload; },
-    clearError:     (state) => { state.error = null; },
-    logout:         (state) => { state.user = null; state.accessToken = null; },
+    clearError: (state) => { state.error = null; },
+    logout: (state) => { state.user = null; state.accessToken = null; },
   },
   extraReducers: (builder) => {
     builder
+      // Initialize Auth
+      .addCase(initializeAuth.pending, (state) => { state.isLoading = true; })
       .addCase(initializeAuth.fulfilled, (state, { payload }) => {
-        state.user = payload.user; state.accessToken = payload.accessToken; state.isLoading = false;
+        state.user = payload.user;
+        state.accessToken = payload.accessToken;
+        state.isLoading = false;
+        if (payload.accessToken) localStorage.setItem('token', payload.accessToken);
       })
       .addCase(initializeAuth.rejected, (state) => { state.isLoading = false; })
+      // Login User
+      .addCase(loginUser.pending, (state) => { state.isLoading = true; state.error = null; })
       .addCase(loginUser.fulfilled, (state, { payload }) => {
-        state.user = payload.user; state.accessToken = payload.accessToken; state.error = null;
+        state.user = payload.user;
+        state.accessToken = payload.accessToken;
+        state.error = null;
+        state.isLoading = false;
+        if (payload.accessToken) localStorage.setItem('token', payload.accessToken);
       })
-      .addCase(loginUser.rejected, (state, { payload }) => { state.error = payload; })
+      .addCase(loginUser.rejected, (state, { payload }) => { 
+        state.error = payload;
+        state.isLoading = false;
+      })
+      // Register User
+      .addCase(registerUser.pending, (state) => { state.isLoading = true; state.error = null; })
       .addCase(registerUser.fulfilled, (state, { payload }) => {
-        state.user = payload.user; state.accessToken = payload.accessToken; state.error = null;
+        state.user = payload.user;
+        state.accessToken = payload.accessToken;
+        state.error = null;
+        state.isLoading = false;
+        if (payload.accessToken) localStorage.setItem('token', payload.accessToken);
       })
-      .addCase(registerUser.rejected, (state, { payload }) => { state.error = payload; })
-      .addCase(logoutUser.fulfilled, (state) => { state.user = null; state.accessToken = null; });
+      .addCase(registerUser.rejected, (state, { payload }) => { 
+        state.error = payload;
+        state.isLoading = false;
+      })
+      // Logout User
+      .addCase(logoutUser.fulfilled, (state) => { 
+        state.user = null;
+        state.accessToken = null;
+        localStorage.removeItem('token');
+      });
   },
 });
 

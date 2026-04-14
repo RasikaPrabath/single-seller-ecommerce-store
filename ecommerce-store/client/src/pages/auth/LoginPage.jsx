@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useAuth } from "../../hooks/useAuth";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../store/slices/authSlice";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import toast from "react-hot-toast";
@@ -15,18 +16,33 @@ const schema = z.object({
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors, isLoading } } = useForm({
+  const dispatch = useDispatch();
+  const { isLoading, error, user } = useSelector((state) => state.auth);
+  const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
   });
 
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      navigate("/");
+    }
+  }, [user, navigate]);
+
+  // Show errors
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+    }
+  }, [error]);
+
   const onSubmit = async (data) => {
     try {
-      // Call login from auth service
-      // await authService.login(data.email, data.password);
+      const result = await dispatch(loginUser(data)).unwrap();
       toast.success("Logged in successfully!");
       navigate("/");
     } catch (err) {
-      toast.error(err.message || "Login failed");
+      // Error is already handled in useEffect
     }
   };
 
@@ -45,6 +61,7 @@ export const LoginPage = () => {
             placeholder="you@example.com"
             {...register("email")}
             error={errors.email?.message}
+            disabled={isLoading}
           />
           <Input
             label="Password"
@@ -52,6 +69,7 @@ export const LoginPage = () => {
             placeholder="••••••••"
             {...register("password")}
             error={errors.password?.message}
+            disabled={isLoading}
           />
 
           <Button fullWidth type="submit" loading={isLoading}>
