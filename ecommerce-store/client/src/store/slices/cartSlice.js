@@ -60,9 +60,19 @@ const cartSlice = createSlice({
       state.totalPrice = 0
       state.totalQuantity = 0
     },
+
+    // Set loading
+    setLoading: (state, action) => {
+      state.isLoading = action.payload
+    },
+
+    // Set error
+    setError: (state, action) => {
+      state.error = action.payload
+    },
   },
 })
 
-export const { addToCart, removeFromCart, updateQuantity, clearCart } = cartSlice.actions
+export const { addToCart, removeFromCart, updateQuantity, clearCart, setLoading, setError } = cartSlice.actions
 
 export default cartSlice.reducer

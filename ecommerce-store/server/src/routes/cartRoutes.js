@@ -1,5 +1,12 @@
 import express from 'express'
 import { authMiddleware } from '../middleware/authMiddleware.js'
+import {
+  getCart,
+  addToCart,
+  updateCartItem,
+  removeFromCart,
+  clearCart,
+} from '../controllers/cartController.js'
 
 const router = express.Router()
 
@@ -12,28 +19,18 @@ const router = express.Router()
 router.use(authMiddleware)
 
 // Get cart
-router.get('/', (req, res) => {
-  res.json({ message: 'Get cart - implement in controller' })
-})
+router.get('/', getCart)
 
 // Add to cart
-router.post('/add', (req, res) => {
-  res.json({ message: 'Add to cart - implement in controller' })
-})
+router.post('/add', addToCart)
+
+// Remove specific item from cart (must be before DELETE '/' to avoid conflicts)
+router.delete('/:productId', removeFromCart)
 
 // Update cart item
-router.put('/:productId', (req, res) => {
-  res.json({ message: 'Update cart item - implement in controller' })
-})
+router.put('/:productId', updateCartItem)
 
-// Remove from cart
-router.delete('/:productId', (req, res) => {
-  res.json({ message: 'Remove from cart - implement in controller' })
-})
-
-// Clear cart
-router.delete('/', (req, res) => {
-  res.json({ message: 'Clear cart - implement in controller' })
-})
+// Clear entire cart (must be last DELETE route)
+router.delete('/', clearCart)
 
 export default router

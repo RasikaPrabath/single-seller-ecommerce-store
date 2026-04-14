@@ -13,6 +13,9 @@ axiosInstance.interceptors.request.use(
     const token = localStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+      console.log('🔐 Token added to request:', config.url)
+    } else {
+      console.warn('⚠️ No token found in localStorage for request:', config.url)
     }
     // Don't set Content-Type for FormData - let axios handle it
     if (!(config.data instanceof FormData)) {
