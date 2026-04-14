@@ -12,7 +12,8 @@ const perks = [
 ];
 
 export const HomePage = () => {
-  const { data, isLoading } = useProducts({ featured: true, limit: 8 });
+  const { data: featuredData, isLoading: featuredLoading } = useProducts({ featured: true, limit: 8 });
+  const { data: latestData, isLoading: latestLoading } = useProducts({ sort: "createdAt", order: "desc", limit: 8 });
 
   return (
     <div className="min-h-screen">
@@ -63,6 +64,25 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* Latest products */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <p className="text-sm text-gray-500 mb-1">Just added</p>
+            <h2 className="text-2xl font-bold text-gray-900">Latest products</h2>
+          </div>
+          <Link to="/products" className="text-sm font-medium text-gray-900 hover:text-brand-600 flex items-center gap-1">
+            View all <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          {latestLoading
+            ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
+            : latestData?.products?.map((p) => <ProductCard key={p._id} product={p} />)
+          }
+        </div>
+      </section>
+
       {/* Featured products */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="flex items-end justify-between mb-8">
@@ -75,9 +95,9 @@ export const HomePage = () => {
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {isLoading
+          {featuredLoading
             ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            : data?.products?.map((p) => <ProductCard key={p._id} product={p} />)
+            : featuredData?.products?.map((p) => <ProductCard key={p._id} product={p} />)
           }
         </div>
       </section>

@@ -43,14 +43,18 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     ]
   }
 
-  const skip = (parseInt(page) - 1) * parseInt(limit)
-  const products = await Product.find(filter).skip(skip).limit(parseInt(limit))
+  const pageNum = Math.max(1, parseInt(page) || 1)
+  const limitNum = Math.max(1, parseInt(limit) || 10)
+  const skip = (pageNum - 1) * limitNum
+
+  const products = await Product.find(filter).skip(skip).limit(limitNum).lean()
   const total = await Product.countDocuments(filter)
+  const pages = Math.ceil(total / limitNum)
 
   res.status(200).json(
     new ApiResponse(
       200,
-      { products, total, page: parseInt(page), limit: parseInt(limit) },
+      { products, total, page: pageNum, limit: limitNum, pages },
       'Products retrieved'
     )
   )

@@ -14,12 +14,12 @@ export const useProducts = ({ category = "", search = "", sort = "createdAt", or
         limit, 
         featured 
       });
-      return response;
+      return response.data || response;
     },
   });
 
   return {
-    data: data || {},
+    data: data || { products: [] },
     isLoading,
     error,
   };

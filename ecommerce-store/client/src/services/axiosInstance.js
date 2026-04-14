@@ -30,8 +30,9 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Clear token and reject - let components handle redirect via Redux
+      // Clear tokens and reject - let components handle redirect via Redux
       localStorage.removeItem('token')
+      localStorage.removeItem('refreshToken')
       localStorage.removeItem('user')
     }
     return Promise.reject(error)

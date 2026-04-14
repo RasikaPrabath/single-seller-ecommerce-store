@@ -8,7 +8,13 @@ export const getAllProducts = async (filters = {}) => {
 
 // Get product by ID
 export const getProductById = async (id) => {
-  const response = await axiosInstance.get(`/products/${id}`)
+  const response = await axiosInstance.get(`/products/id/${id}`)
+  return response.data
+}
+
+// Get product by slug
+export const getProductBySlug = async (slug) => {
+  const response = await axiosInstance.get(`/products/${slug}`)
   return response.data
 }
 

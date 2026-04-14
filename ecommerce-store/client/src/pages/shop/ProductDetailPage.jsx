@@ -9,7 +9,7 @@ export const ProductDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { product, isLoading } = useProduct(slug);
-  const { addItem } = useCart();
+  const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -36,7 +36,7 @@ export const ProductDetailPage = () => {
   }
 
   const handleAddToCart = () => {
-    addItem({ product, quantity });
+    addToCart(product, quantity);
   };
 
   return (

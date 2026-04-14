@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Upload } from "lucide-react";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
@@ -26,6 +27,7 @@ const schema = z.object({
 
 export const CreateProductPage = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [imageFile, setImageFile] = useState(null);
@@ -77,6 +79,11 @@ export const CreateProductPage = () => {
       const response = await createProduct(formData);
 
       toast.success("Product created successfully!");
+
+      // Invalidate all product-related queries to refetch updated lists
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+
+      // Redirect to products page after successful creation
       navigate("/admin/products");
     } catch (error) {
       const message = error.response?.data?.message || error.message || "Failed to create product";

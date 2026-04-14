@@ -1,18 +1,21 @@
 import { useState, useEffect } from 'react'
 import * as productService from '../services/productService'
 
-export const useProduct = (productId) => {
+export const useProduct = (productSlug) => {
   const [product, setProduct] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    if (productId) {
+    if (productSlug) {
       const fetchProduct = async () => {
         try {
           setIsLoading(true)
-          const data = await productService.getProductById(productId)
-          setProduct(data)
+          // Use getProductBySlug instead of getProductById - slug is passed from route param
+          const response = await productService.getProductBySlug(productSlug)
+          // Extract data from ApiResponse wrapper
+          const productData = response.data || response
+          setProduct(productData)
           setError(null)
         } catch (err) {
           setError(err.message)
@@ -24,7 +27,7 @@ export const useProduct = (productId) => {
 
       fetchProduct()
     }
-  }, [productId])
+  }, [productSlug])
 
   return { product, isLoading, error }
 }

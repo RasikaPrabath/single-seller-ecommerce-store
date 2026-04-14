@@ -3,11 +3,11 @@ import { Star, ShoppingCart } from "lucide-react";
 import { useCart } from "../../hooks/useCart";
 
 export const ProductCard = ({ product }) => {
-  const { addItem } = useCart();
+  const { addToCart } = useCart();
 
   const handleAddToCart = (e) => {
     e.preventDefault();
-    addItem({ product, quantity: 1 });
+    addToCart(product, 1);
   };
 
   return (

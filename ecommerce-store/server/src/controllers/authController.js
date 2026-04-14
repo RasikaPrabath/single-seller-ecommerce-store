@@ -74,7 +74,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     const userResponse = await User.findById(user._id).select('-password -refreshTokens')
 
     res.status(201).json(
-      new ApiResponse(201, { user: userResponse, accessToken }, 'User registered successfully')
+      new ApiResponse(201, { user: userResponse, accessToken, refreshToken }, 'User registered successfully')
     )
   } catch (error) {
     console.error('❌ Error creating user:', error.message)
@@ -135,7 +135,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   const userResponse = await User.findById(user._id).select('-password -refreshTokens')
 
   res.status(200).json(
-    new ApiResponse(200, { user: userResponse, accessToken }, 'Login successful')
+    new ApiResponse(200, { user: userResponse, accessToken, refreshToken }, 'Login successful')
   )
 })
 
@@ -147,11 +147,11 @@ export const loginUser = asyncHandler(async (req, res) => {
 export const refreshAccessToken = asyncHandler(async (req, res) => {
   console.log('🔄 Refresh token request...')
 
-  // Get refresh token from secure httpOnly cookie
-  const { refreshToken } = req.cookies
+  // Get refresh token from cookies or request body (for localStorage-based clients)
+  let refreshToken = req.cookies?.refreshToken || req.body?.refreshToken
 
   if (!refreshToken) {
-    throw new ApiError(401, 'Refresh token not found in cookies')
+    throw new ApiError(401, 'Refresh token not found')
   }
 
   // Find user with this refresh token
@@ -171,7 +171,7 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
   user.addRefreshToken(newRefreshToken)
   await user.save()
 
-  // Set new refresh token in httpOnly cookie
+  // Set new refresh token in httpOnly cookie if cookies are supported
   res.cookie('refreshToken', newRefreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

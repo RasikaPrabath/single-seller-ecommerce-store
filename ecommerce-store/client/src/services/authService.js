@@ -16,7 +16,12 @@ const authService = {
 
   // Refresh token
   refresh: async () => {
-    const response = await axiosInstance.post('/auth/refresh')
+    // Try to get refresh token from localStorage (for localStorage-based auth)
+    const refreshToken = localStorage.getItem('refreshToken')
+    if (!refreshToken) {
+      throw new Error('No refresh token available')
+    }
+    const response = await axiosInstance.post('/auth/refresh', { refreshToken })
     return response
   },
 

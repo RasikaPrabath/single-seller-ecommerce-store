@@ -96,9 +96,9 @@ export const ProductListPage = () => {
       </div>
 
       {/* Pagination */}
-      {data?.pages > 1 && (
+      {data && data.pages > 1 && (
         <div className="flex items-center justify-center gap-2 mt-12">
-          {Array.from({ length: data.pages }, (_, i) => i + 1).map((p) => (
+          {Array.from({ length: data.pages || 1 }, (_, i) => i + 1).map((p) => (
             <button
               key={p}
               onClick={() => setParam("page", p)}

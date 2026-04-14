@@ -1,30 +1,15 @@
-import { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../components/ui/Button";
 import toast from "react-hot-toast";
-import { getAllProducts, deleteProduct } from "../../services/productService";
+import { useProducts } from "../../hooks/useProducts";
+import { deleteProduct } from "../../services/productService";
 
 export const AdminProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
-    try {
-      setIsLoading(true);
-      const response = await getAllProducts({ limit: 50 });
-      setProducts(response.data.products || []);
-    } catch (error) {
-      toast.error("Failed to load products");
-      console.error("Error fetching products:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useProducts({ limit: 50 });
+  const products = data?.products || [];
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this product?")) return;
@@ -32,7 +17,9 @@ export const AdminProducts = () => {
     try {
       await deleteProduct(id);
       toast.success("Product deleted successfully");
-      setProducts(products.filter((p) => p._id !== id));
+
+      // Invalidate products query to refetch the list
+      queryClient.invalidateQueries({ queryKey: ["products"] });
     } catch (error) {
       toast.error("Failed to delete product");
       console.error("Error deleting product:", error);

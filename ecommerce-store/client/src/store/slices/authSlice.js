@@ -74,6 +74,7 @@ const authSlice = createSlice({
         state.error = null;
         state.isLoading = false;
         if (payload.accessToken) localStorage.setItem('token', payload.accessToken);
+        if (payload.refreshToken) localStorage.setItem('refreshToken', payload.refreshToken);
       })
       .addCase(loginUser.rejected, (state, { payload }) => { 
         state.error = payload;
@@ -87,6 +88,7 @@ const authSlice = createSlice({
         state.error = null;
         state.isLoading = false;
         if (payload.accessToken) localStorage.setItem('token', payload.accessToken);
+        if (payload.refreshToken) localStorage.setItem('refreshToken', payload.refreshToken);
       })
       .addCase(registerUser.rejected, (state, { payload }) => { 
         state.error = payload;
@@ -97,6 +99,7 @@ const authSlice = createSlice({
         state.user = null;
         state.accessToken = null;
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
       });
   },
 });
