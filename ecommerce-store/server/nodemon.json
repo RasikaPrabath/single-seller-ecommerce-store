@@ -1,0 +1,25 @@
+{
+  "watch": ["src", "server.js"],
+  "ignore": [
+    "node_modules",
+    ".git",
+    ".env",
+    ".env.local",
+    ".env.*.local",
+    "dist",
+    "build",
+    "logs",
+    "uploads",
+    "*.log",
+    "npm-debug.log*",
+    "yarn-debug.log*",
+    "yarn-error.log*",
+    ".DS_Store",
+    "package-lock.json",
+    "yarn.lock"
+  ],
+  "ext": "js,json",
+  "exec": "node server.js",
+  "delay": 500,
+  "legacyWatch": false
+}

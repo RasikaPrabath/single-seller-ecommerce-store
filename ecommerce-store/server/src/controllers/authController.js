@@ -2,23 +2,18 @@ import asyncHandler from '../utils/asyncHandler.js'
 import ApiResponse from '../utils/ApiResponse.js'
 import ApiError from '../utils/ApiError.js'
 import User from '../models/User.js'
-import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
+import { generateTokens } from '../utils/generateToken.js'
 
 /**
  * Auth Controller
- * Handles user authentication operations
+ * Handles comprehensive user authentication operations with JWT and refresh tokens
  */
 
-const generateAccessToken = (userId) => {
-  return jwt.sign(
-    { _id: userId },
-    process.env.JWT_SECRET || 'your-secret-key',
-    { expiresIn: '7d' }
-  )
-}
-
-// Register user
+/**
+ * Register User
+ * Creates a new user account with email and password
+ * Returns access token and sets refresh token in httpOnly cookie
+ */
 export const registerUser = asyncHandler(async (req, res) => {
   const { name, email, password, confirmPassword } = req.body
 
@@ -50,21 +45,33 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   console.log('✏️ Creating user in database...')
 
-  // Create user in database (let the model handle password hashing via pre-save hook)
   try {
+    // Create user in database (password is hashed via pre-save middleware)
     const user = await User.create({
       name: name.trim(),
       email: email.toLowerCase(),
       password: password,
     })
 
-    console.log('✅ User created successfully:', { id: user._id, email: user.email, name: user.name })
+    console.log('✅ User created successfully:', { id: user._id, email: user.email })
 
-    // Generate JWT token
-    const accessToken = generateAccessToken(user._id)
+    // Generate tokens
+    const { accessToken, refreshToken } = generateTokens(user._id)
 
-    // Get user without password
-    const userResponse = await User.findById(user._id).select('-password')
+    // Store refresh token in database
+    user.addRefreshToken(refreshToken)
+    await user.save()
+
+    // Set refresh token in httpOnly cookie (secure & not accessible by JavaScript)
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    })
+
+    // Get user without password and tokens
+    const userResponse = await User.findById(user._id).select('-password -refreshTokens')
 
     res.status(201).json(
       new ApiResponse(201, { user: userResponse, accessToken }, 'User registered successfully')
@@ -78,49 +85,170 @@ export const registerUser = asyncHandler(async (req, res) => {
   }
 })
 
-// Login user
+/**
+ * Login User
+ * Authenticates user with email and password
+ * Returns access token and sets refresh token in httpOnly cookie
+ */
 export const loginUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body
+
+  console.log('🔑 Login attempt:', { email })
 
   // Validate input
   if (!email || !password) {
     throw new ApiError(400, 'Email and password are required')
   }
 
-  // Find user by email
+  // Find user by email and explicitly select password
   const user = await User.findOne({ email: email.toLowerCase() }).select('+password')
   if (!user) {
+    console.log('❌ User not found:', email)
     throw new ApiError(401, 'Invalid email or password')
   }
 
-  // Compare password
-  const isPasswordValid = await bcrypt.compare(password, user.password)
+  // Compare passwords using model method
+  const isPasswordValid = await user.comparePassword(password)
   if (!isPasswordValid) {
+    console.log('❌ Invalid password for user:', email)
     throw new ApiError(401, 'Invalid email or password')
   }
 
-  // Generate JWT token
-  const accessToken = generateAccessToken(user._id)
+  console.log('✅ Password valid, generating tokens...')
 
-  // Get user without password
-  const userResponse = await User.findById(user._id).select('-password')
+  // Generate new tokens
+  const { accessToken, refreshToken } = generateTokens(user._id)
+
+  // Store refresh token in database
+  user.addRefreshToken(refreshToken)
+  await user.save()
+
+  // Set refresh token in httpOnly cookie
+  res.cookie('refreshToken', refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  })
+
+  // Get user without password and tokens
+  const userResponse = await User.findById(user._id).select('-password -refreshTokens')
 
   res.status(200).json(
     new ApiResponse(200, { user: userResponse, accessToken }, 'Login successful')
   )
 })
 
+/**
+ * Refresh Access Token
+ * Issues a new access token using the refresh token from cookie
+ * Also rotates the refresh token for better security
+ */
+export const refreshAccessToken = asyncHandler(async (req, res) => {
+  console.log('🔄 Refresh token request...')
 
-// Get current user
+  // Get refresh token from secure httpOnly cookie
+  const { refreshToken } = req.cookies
+
+  if (!refreshToken) {
+    throw new ApiError(401, 'Refresh token not found in cookies')
+  }
+
+  // Find user with this refresh token
+  const user = await User.findOne({ 'refreshTokens.token': refreshToken })
+  if (!user) {
+    console.log('❌ Invalid refresh token')
+    throw new ApiError(401, 'Invalid or expired refresh token')
+  }
+
+  console.log('✅ Valid refresh token found, generating new access token...')
+
+  // Generate new tokens (token rotation)
+  const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user._id)
+
+  // Replace old refresh token with new one (rotation)
+  user.removeRefreshToken(refreshToken)
+  user.addRefreshToken(newRefreshToken)
+  await user.save()
+
+  // Set new refresh token in httpOnly cookie
+  res.cookie('refreshToken', newRefreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  })
+
+  res.status(200).json(new ApiResponse(200, { accessToken: newAccessToken }, 'Token refreshed'))
+})
+
+/**
+ * Get Current User
+ * Returns the authenticated user's profile information
+ */
 export const getCurrentUser = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id).select('-password')
+  const user = await User.findById(req.user._id).select('-password -refreshTokens')
   if (!user) {
     throw new ApiError(404, 'User not found')
   }
   res.status(200).json(new ApiResponse(200, user, 'User retrieved successfully'))
 })
 
-// Logout
+/**
+ * Logout User
+ * Clears the refresh token for the current session
+ * Other sessions remain active
+ */
 export const logout = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.cookies
+  const userId = req.user._id
+
+  console.log('🚪 Logout request for user:', userId)
+
+  // Remove refresh token from database (invalidate the token)
+  if (refreshToken) {
+    const user = await User.findById(userId)
+    if (user) {
+      user.removeRefreshToken(refreshToken)
+      await user.save()
+      console.log('✅ Refresh token removed from database')
+    }
+  }
+
+  // Clear refresh token cookie
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  })
+
   res.status(200).json(new ApiResponse(200, {}, 'Logout successful'))
+})
+
+/**
+ * Logout From All Devices
+ * Clears all refresh tokens for the user
+ * This invalidates all active sessions
+ */
+export const logoutAll = asyncHandler(async (req, res) => {
+  const userId = req.user._id
+
+  console.log('🚪 Logout all devices for user:', userId)
+
+  // Clear all refresh tokens from database
+  const user = await User.findById(userId)
+  if (user) {
+    user.clearRefreshTokens()
+    await user.save()
+    console.log('✅ All refresh tokens cleared')
+  }
+
+  // Clear refresh token cookie
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  })
+
+  res.status(200).json(new ApiResponse(200, {}, 'Logged out from all devices successfully'))
 })

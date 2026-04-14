@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
+import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
 import authRoutes from './routes/authRoutes.js'
 import productRoutes from './routes/productRoutes.js'
@@ -16,10 +17,14 @@ const app = express()
 
 // Middleware
 app.use(helmet()) // Security headers
-app.use(cors()) // CORS
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:3002',
+  credentials: true // Allow cookies to be sent with requests
+}))
 app.use(morgan('dev')) // Request logging
 app.use(express.json({ limit: '50mb' })) // JSON parser
 app.use(express.urlencoded({ limit: '50mb', extended: true })) // URL parser
+app.use(cookieParser()) // Cookie parser - IMPORTANT for refresh token cookies
 
 // Request logging middleware
 app.use((req, res, next) => {

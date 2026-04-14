@@ -28,9 +28,9 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Handle unauthorized - redirect to login or clear auth
+      // Clear token and reject - let components handle redirect via Redux
       localStorage.removeItem('token')
-      window.location.href = '/login'
+      localStorage.removeItem('user')
     }
     return Promise.reject(error)
   }
