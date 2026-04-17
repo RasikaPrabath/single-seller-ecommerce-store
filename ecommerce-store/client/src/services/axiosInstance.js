@@ -7,7 +7,17 @@ const axiosInstance = axios.create({
   withCredentials: true, // Enable sending and receiving cookies
 })
 
-// Add token to requests
+// Helper to get or create sessionId
+const getSessionId = () => {
+  let sessionId = localStorage.getItem('sessionId')
+  if (!sessionId) {
+    sessionId = `guest-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    localStorage.setItem('sessionId', sessionId)
+  }
+  return sessionId
+}
+
+// Add token and sessionId to requests
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token')
@@ -17,6 +27,11 @@ axiosInstance.interceptors.request.use(
     } else {
       console.warn('⚠️ No token found in localStorage for request:', config.url)
     }
+    
+    // Add sessionId header for cart/order operations
+    const sessionId = getSessionId()
+    config.headers['x-session-id'] = sessionId
+    
     // Don't set Content-Type for FormData - let axios handle it
     if (!(config.data instanceof FormData)) {
       config.headers['Content-Type'] = 'application/json'

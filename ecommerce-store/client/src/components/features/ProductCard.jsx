@@ -1,15 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Star, ShoppingCart, AlertCircle } from "lucide-react";
+import { Star, ShoppingCart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "../../hooks/useCart";
-import { useAuth } from "../../hooks/useAuth";
 
 export const ProductCard = ({ product }) => {
   const navigate = useNavigate();
   const { addToCart, error } = useCart();
-  const { user } = useAuth();
   const [lastError, setLastError] = useState(null);
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   useEffect(() => {
     if (error) {
@@ -19,23 +16,19 @@ export const ProductCard = ({ product }) => {
     }
   }, [error]);
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     e.preventDefault();
     
     console.log('🛒 Add to cart clicked')
-    console.log('👤 User state:', user)
     console.log('Product ID:', product._id)
     
-    if (!user?._id) {
-      console.warn('⚠️ Not authenticated, redirecting to login')
-      setShowLoginPrompt(true);
-      setTimeout(() => setShowLoginPrompt(false), 3000);
-      navigate('/login');
-      return;
-    }
+    console.log('✅ Adding 1 item to cart')
+    await addToCart(product, 1);
     
-    console.log('✅ User authenticated, adding to cart')
-    addToCart(product, 1);
+    // Navigate to cart page after adding
+    setTimeout(() => {
+      navigate('/cart');
+    }, 500);
   };
 
   return (
@@ -48,23 +41,9 @@ export const ProductCard = ({ product }) => {
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
-          {(lastError || showLoginPrompt) && (
-            <div className={`absolute top-0 left-0 right-0 px-2 py-1 text-xs text-center font-medium ${
-              showLoginPrompt 
-                ? 'bg-blue-500 text-white' 
-                : 'bg-red-500 text-white'
-            }`}>
-              {showLoginPrompt ? (
-                <span 
-                  className="cursor-pointer hover:underline"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/login');
-                  }}
-                >
-                  Please log in to add to cart
-                </span>
-              ) : lastError}
+          {lastError && (
+            <div className="absolute top-0 left-0 right-0 px-2 py-1 text-xs text-center font-medium bg-red-500 text-white">
+              {lastError}
             </div>
           )}
           <button

@@ -30,33 +30,33 @@ export const CartPage = () => {
         <div className="lg:col-span-2">
           <div className="bg-white rounded-lg border border-gray-200">
             {items.map((item) => (
-              <div key={item.product._id} className="p-6 border-b border-gray-200 flex gap-4 last:border-b-0">
+              <div key={item.productId} className="p-6 border-b border-gray-200 flex gap-4 last:border-b-0">
                 <img
-                  src={item.product.image}
-                  alt={item.product.name}
+                  src={item.image}
+                  alt={item.name}
                   className="w-24 h-24 object-cover rounded-lg"
                 />
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">{item.product.name}</h3>
-                  <p className="text-gray-600">${item.product.price}</p>
+                  <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
+                  <p className="text-gray-600">${item.price}</p>
                 </div>
                 <div className="flex flex-col items-end gap-4">
                   <button
-                    onClick={() => remove(item.product._id)}
+                    onClick={() => remove(item.productId)}
                     className="text-gray-400 hover:text-red-600 transition-colors"
                   >
                     <X size={20} />
                   </button>
                   <div className="flex items-center border border-gray-300 rounded-lg">
                     <button
-                      onClick={() => updateQty(item.product._id, item.quantity - 1)}
+                      onClick={() => updateQty(item.productId, item.quantity - 1)}
                       className="px-3 py-1 text-gray-600"
                     >
                       −
                     </button>
                     <span className="px-4 py-1 border-l border-r border-gray-300">{item.quantity}</span>
                     <button
-                      onClick={() => updateQty(item.product._id, item.quantity + 1)}
+                      onClick={() => updateQty(item.productId, item.quantity + 1)}
                       className="px-3 py-1 text-gray-600"
                     >
                       +

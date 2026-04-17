@@ -1,5 +1,4 @@
 import express from 'express'
-import { authMiddleware } from '../middleware/authMiddleware.js'
 import {
   getCart,
   addToCart,
@@ -13,10 +12,8 @@ const router = express.Router()
 /**
  * Cart Routes
  * Handles shopping cart operations
+ * Uses sessionId from headers for guest cart tracking
  */
-
-// All routes are protected
-router.use(authMiddleware)
 
 // Get cart
 router.get('/', getCart)

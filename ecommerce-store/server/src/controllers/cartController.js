@@ -5,16 +5,16 @@ import ApiResponse from '../utils/ApiResponse.js'
 import asyncHandler from '../utils/asyncHandler.js'
 
 /**
- * Get user's cart
+ * Get user's cart using sessionId
  */
 export const getCart = asyncHandler(async (req, res) => {
-  const userId = req.user._id
+  const sessionId = req.headers['x-session-id'] || req.query.sessionId || 'guest'
 
-  let cart = await Cart.findOne({ user: userId }).populate('items.product')
+  let cart = await Cart.findOne({ user: sessionId }).populate('items.product')
 
   if (!cart) {
     cart = await Cart.create({
-      user: userId,
+      user: sessionId,
       items: [],
       totalItems: 0,
       totalPrice: 0,
@@ -27,13 +27,13 @@ export const getCart = asyncHandler(async (req, res) => {
 })
 
 /**
- * Add item to cart
+ * Add item to cart using sessionId
  */
 export const addToCart = asyncHandler(async (req, res) => {
   const { productId, quantity = 1 } = req.body
-  const userId = req.user._id
+  const sessionId = req.headers['x-session-id'] || req.query.sessionId || 'guest'
 
-  console.log('🛒 Adding to cart:', { userId, productId, quantity })
+  console.log('🛒 Adding to cart:', { sessionId, productId, quantity })
 
   // Validate product exists
   const product = await Product.findById(productId)
@@ -51,11 +51,11 @@ export const addToCart = asyncHandler(async (req, res) => {
   }
 
   // Get or create cart
-  let cart = await Cart.findOne({ user: userId })
+  let cart = await Cart.findOne({ user: sessionId })
   if (!cart) {
-    console.log('📋 Cart not found, creating new cart for user:', userId)
+    console.log('📋 Cart not found, creating new cart for session:', sessionId)
     cart = await Cart.create({
-      user: userId,
+      user: sessionId,
       items: [],
       totalItems: 0,
       totalPrice: 0,
@@ -99,12 +99,12 @@ export const addToCart = asyncHandler(async (req, res) => {
 })
 
 /**
- * Update cart item quantity
+ * Update cart item quantity using sessionId
  */
 export const updateCartItem = asyncHandler(async (req, res) => {
   const { productId } = req.params
   const { quantity } = req.body
-  const userId = req.user._id
+  const sessionId = req.headers['x-session-id'] || req.query.sessionId || 'guest'
 
   if (!quantity || quantity < 1) {
     throw new ApiError(400, 'Quantity must be at least 1')
@@ -121,7 +121,7 @@ export const updateCartItem = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Insufficient stock available')
   }
 
-  const cart = await Cart.findOne({ user: userId })
+  const cart = await Cart.findOne({ user: sessionId })
   if (!cart) {
     throw new ApiError(404, 'Cart not found')
   }
@@ -151,13 +151,13 @@ export const updateCartItem = asyncHandler(async (req, res) => {
 })
 
 /**
- * Remove item from cart
+ * Remove item from cart using sessionId
  */
 export const removeFromCart = asyncHandler(async (req, res) => {
   const { productId } = req.params
-  const userId = req.user._id
+  const sessionId = req.headers['x-session-id'] || req.query.sessionId || 'guest'
 
-  const cart = await Cart.findOne({ user: userId })
+  const cart = await Cart.findOne({ user: sessionId })
   if (!cart) {
     throw new ApiError(404, 'Cart not found')
   }
@@ -189,12 +189,12 @@ export const removeFromCart = asyncHandler(async (req, res) => {
 })
 
 /**
- * Clear cart
+ * Clear cart using sessionId
  */
 export const clearCart = asyncHandler(async (req, res) => {
-  const userId = req.user._id
+  const sessionId = req.headers['x-session-id'] || req.query.sessionId || 'guest'
 
-  await Cart.deleteOne({ user: userId })
+  await Cart.deleteOne({ user: sessionId })
 
   res.status(200).json(
     new ApiResponse(200, { items: [], totalPrice: 0, totalItems: 0 }, 'Cart cleared successfully')

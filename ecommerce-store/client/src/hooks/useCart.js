@@ -11,10 +11,8 @@ export const useCart = () => {
 
   // Fetch cart on mount and when user changes
   useEffect(() => {
-    if (user?._id) {
-      fetchCartFromBackend()
-    }
-  }, [user?._id])
+    fetchCartFromBackend()
+  }, [])
 
   const fetchCartFromBackend = async () => {
     try {
@@ -52,38 +50,31 @@ export const useCart = () => {
     try {
       dispatch(setLoading(true))
       
-      // Optimistic update
-      dispatch(
-        addToCartAction({
-          productId: product._id || product.id,
-          name: product.name,
-          price: product.price,
-          image: product.image,
-          quantity,
-        })
-      )
+      // Sync with backend using sessionId
+      await cartService.addToCart(product._id || product.id, quantity)
       
-      // Only sync with backend if user is authenticated
-      if (user?._id) {
-        console.log('👤 User authenticated:', user._id)
-        console.log('Syncing cart with backend for product:', product._id || product.id)
-        const response = await cartService.addToCart(product._id || product.id, quantity)
-        console.log('✅ Cart sync response:', response)
-      } else {
-        console.warn('⚠️ User not authenticated - cart not syncing to database')
+      // Fetch updated cart from backend
+      const response = await cartService.getCart()
+      dispatch(clearCartAction())
+      
+      if (response.data?.items && response.data.items.length > 0) {
+        response.data.items.forEach((item) => {
+          dispatch(
+            addToCartAction({
+              productId: item.product._id,
+              name: item.product.name,
+              price: item.product.price,
+              image: item.product.image,
+              quantity: item.quantity,
+            })
+          )
+        })
       }
       
       dispatch(setError(null))
     } catch (err) {
-      console.error('❌ Failed to add to cart - Full error:', err)
-      console.error('Error status:', err.response?.status)
-      console.error('Error response:', err.response?.data)
-      const errorMsg = err.response?.data?.message || err.message || 'Failed to add to cart'
-      dispatch(setError(errorMsg))
-      // Revert optimistic update on error by fetching fresh cart
-      if (user?._id) {
-        await fetchCartFromBackend()
-      }
+      console.error('Failed to add to cart:', err)
+      dispatch(setError(err.response?.data?.message || 'Failed to add to cart'))
     } finally {
       dispatch(setLoading(false))
     }
@@ -93,24 +84,31 @@ export const useCart = () => {
     try {
       dispatch(setLoading(true))
       
-      // Optimistic update
-      dispatch(removeFromCart(productId))
+      // Sync with backend using sessionId
+      await cartService.removeFromCart(productId)
       
-      // Only sync with backend if user is authenticated
-      if (user?._id) {
-        await cartService.removeFromCart(productId)
+      // Fetch updated cart
+      const response = await cartService.getCart()
+      dispatch(clearCartAction())
+      
+      if (response.data?.items && response.data.items.length > 0) {
+        response.data.items.forEach((item) => {
+          dispatch(
+            addToCartAction({
+              productId: item.product._id,
+              name: item.product.name,
+              price: item.product.price,
+              image: item.product.image,
+              quantity: item.quantity,
+            })
+          )
+        })
       }
       
       dispatch(setError(null))
     } catch (err) {
       console.error('Failed to remove from cart:', err)
       dispatch(setError(err.response?.data?.message || 'Failed to remove from cart'))
-      // Revert optimistic update on error
-      if (user?._id) {
-        fetchCartFromBackend()
-      } else {
-        dispatch(setLoading(false))
-      }
     } finally {
       dispatch(setLoading(false))
     }
@@ -125,24 +123,31 @@ export const useCart = () => {
       
       dispatch(setLoading(true))
       
-      // Optimistic update
-      dispatch(updateQuantity({ productId, quantity }))
+      // Sync with backend using sessionId
+      await cartService.updateCartItem(productId, quantity)
       
-      // Only sync with backend if user is authenticated
-      if (user?._id) {
-        await cartService.updateCartItem(productId, quantity)
+      // Fetch updated cart
+      const response = await cartService.getCart()
+      dispatch(clearCartAction())
+      
+      if (response.data?.items && response.data.items.length > 0) {
+        response.data.items.forEach((item) => {
+          dispatch(
+            addToCartAction({
+              productId: item.product._id,
+              name: item.product.name,
+              price: item.product.price,
+              image: item.product.image,
+              quantity: item.quantity,
+            })
+          )
+        })
       }
       
       dispatch(setError(null))
     } catch (err) {
       console.error('Failed to update cart:', err)
       dispatch(setError(err.response?.data?.message || 'Failed to update cart'))
-      // Revert optimistic update on error
-      if (user?._id) {
-        fetchCartFromBackend()
-      } else {
-        dispatch(setLoading(false))
-      }
     } finally {
       dispatch(setLoading(false))
     }
@@ -152,24 +157,14 @@ export const useCart = () => {
     try {
       dispatch(setLoading(true))
       
-      // Optimistic update
+      // Sync with backend using sessionId
+      await cartService.clearCart()
+      
       dispatch(clearCartAction())
-      
-      // Only sync with backend if user is authenticated
-      if (user?._id) {
-        await cartService.clearCart()
-      }
-      
       dispatch(setError(null))
     } catch (err) {
       console.error('Failed to clear cart:', err)
       dispatch(setError(err.response?.data?.message || 'Failed to clear cart'))
-      // Revert optimistic update on error
-      if (user?._id) {
-        fetchCartFromBackend()
-      } else {
-        dispatch(setLoading(false))
-      }
     } finally {
       dispatch(setLoading(false))
     }

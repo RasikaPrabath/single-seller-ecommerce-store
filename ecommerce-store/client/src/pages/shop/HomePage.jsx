@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Truck, Shield, RefreshCw } from "lucide-react";
+import { ArrowRight, Truck, Shield, RefreshCw, ShoppingBag } from "lucide-react";
 import { ProductCard } from "../../components/features/ProductCard";
 import { ProductCardSkeleton } from "../../components/ui/Skeleton";
 import { useProducts } from "../../hooks/useProducts";
@@ -33,12 +33,15 @@ export const HomePage = () => {
             <p className="text-gray-400 text-lg mb-8 leading-relaxed">
               Discover our curated collection of premium products, designed with intention and built to last.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 flex-wrap">
               <Link to="/products" className="btn-primary px-8 py-3 text-base">
                 Shop now <ArrowRight size={18} />
               </Link>
               <Link to="/products?featured=true" className="btn-outline px-8 py-3 text-base bg-transparent text-white border-white/20 hover:bg-white/10">
                 Explore featured
+              </Link>
+              <Link to="/cart" className="btn-outline px-8 py-3 text-base bg-transparent text-white border-white/20 hover:bg-white/10">
+                View cart <ShoppingBag size={18} />
               </Link>
             </div>
           </motion.div>

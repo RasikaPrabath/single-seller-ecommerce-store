@@ -21,8 +21,8 @@ export const Navbar = () => {
         <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
-          <Link to="/" className="text-xl font-bold text-gray-900 tracking-tight">
-            luxe<span className="text-brand-600">.</span>
+          <Link to="/" className="text-2xl font-bold text-brand-600 tracking-tight">
+            .
           </Link>
 
           {/* Nav links */}
@@ -38,15 +38,15 @@ export const Navbar = () => {
               <Search size={20} />
             </Link>
 
-            {/* Cart button */}
-            <button onClick={toggleCart} className="btn-ghost p-2.5 relative">
+            {/* Cart button with badge */}
+            <Link to="/cart" className="btn-ghost p-2.5 relative">
               <ShoppingBag size={20} />
               {count > 0 && (
                 <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-gray-900 text-white text-[10px] flex items-center justify-center font-medium">
                   {count > 9 ? "9+" : count}
                 </span>
               )}
-            </button>
+            </Link>
 
             {/* User menu */}
             {isAuthenticated ? (
