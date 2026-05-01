@@ -18,7 +18,7 @@ export const ProfilePage = () => {
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
-      // Call updateProfile from auth service
+      // Call updateProfile from auth 
       // await authService.updateProfile(data);
       toast.success("Profile updated successfully!");
     } catch (err) {
